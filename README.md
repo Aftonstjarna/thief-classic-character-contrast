@@ -5,9 +5,10 @@
 Deepens character shadow contrast, restores rich cloth and armor saturation,
 and tones down the cool environment-map reflection washout on **Remastered
 Graphics** character models so they match the look of the original *Thief*
-models. Install the prebuilt `classic_character_contrast.kpf` directly, or use
-the included `grade_characters.py` script to rebuild it locally with custom
-settings.
+models. Each character is calibrated individually against its own original
+texture in `thief.kpf` rather than using a single global preset. Install the
+prebuilt `classic_character_contrast.kpf` directly, or use the included
+`grade_characters.py` script to rebuild it locally with custom settings.
 
 ## Installation
 
@@ -23,11 +24,16 @@ settings.
 
 ## What It Changes
 
-- Grades the 58 remastered character diffuse textures under `mesh/txt16/*.dds`
-  (preserving alpha channels and generating full DXT5 mipmaps; specular maps
-  `*_s.dds` and props/FX are left unchanged).
+- Grades all **59** remastered character diffuse textures under
+  `mesh/txt16/*.dds` using per-character monotone cubic Hermite (PCHIP)
+  luminance matching and vibrance saturation matching calibrated against each
+  character's paired original `.gif` texture in `thief.kpf` (with UV-padding
+  filtering, skin-hue moderation on humans, gentle fallback curves for
+  unpaired textures `ND-ghead`, `ND-teeth`, `ND-skeleton`, and `ND-burrick_h`,
+  preserved alpha channels, and full DXT5 mipmaps; specular maps `*_s.dds` and
+  props/FX are left unchanged).
 - Replaces `blend DST_COLOR SRC_COLOR` with `blend DST_COLOR ZERO` and `RGB
-  0.65 0.65 0.65` in the `env/env_def` pass of the 48 `specular_special`
+  0.65 0.65 0.65` in the `env/env_def` pass of the **49** `specular_special`
   character `.mtl` files while leaving the rim-light passes untouched.
 
 ## Rebuilding & Custom Tuning
@@ -42,8 +48,8 @@ settings.
 
 1. Locate your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Generate `dist/classic_character_contrast.kpf` from your local
-   `mods/thiefee.kpf`:
+2. Generate `dist/classic_character_contrast.kpf` from your local `thief.kpf`
+   and `mods/thiefee.kpf`:
    ```sh
    python3 grade_characters.py --game-dir "$GAME_DIR"
    ```
@@ -54,22 +60,41 @@ settings.
 
 ### Tuning Options
 
-All color-grading and material parameters can be customized on the command line:
+All calibration and material parameters can be customized on the command line:
 
-- `--saturation 2.0`: Vibrance-style saturation boost (`1.0` = unchanged). Skin
-  hues receive a moderated boost so faces stay natural while reds, blues, and
-  golds pop.
-- `--contrast 3.8`: Sigmoidal luminance contrast strength.
-- `--midpoint 0.40`: Luminance midpoint for the S-curve (`0..1`).
-- `--gamma 1.06`: Luminance gamma adjustment.
-- `--black-pull 0.55`: Adaptive removal of the raised black floor (`0..1`),
-  damped on already-dark textures so shadow detail is preserved.
+- `--mode og-match`: Calibration mode: `og-match` (default, per-character PCHIP
+  luminance + vibrance calibration against `thief.kpf`) or `global` (single
+  global sigmoid + black-pull preset).
+- `--thief <path/to/thief.kpf>`: Explicit path to base `thief.kpf` (detected
+  automatically under `--game-dir` or alongside `mods/thiefee.kpf`).
+- `--match-strength 0.85`: Blend strength (`0..1`) toward each character's
+  original quantiles in `og-match` mode.
+- `--sat-scale 1.0`: Multiplier on the per-character saturation delta above
+  `1.0` in `og-match` mode.
+- `--max-sat-boost 2.8`: Maximum vibrance exponent cap in `og-match` mode.
+- `--full-report`: Print the full OG vs. Before → After table for all graded
+  textures.
 - `--env-rgb 0.65`: Multiplier for the `env/env_def` reflection pass in
   character `.mtl` files (`0.0` disables env reflections; `--no-mtl` skips `.mtl`
   edits completely).
 - `--include-weapons`: Also grade first-person viewmodels and weapon textures.
+- Global-mode tuning flags (`--mode global`): `--saturation 2.0`, `--contrast
+  3.8`, `--midpoint 0.40`, `--gamma 1.06`, `--black-pull 0.55`.
 
 ## Changelog
+
+### v1.1.0
+- Replaced the single global grading curve with per-character OG calibration:
+  55 paired characters match their individual original `.gif` textures in
+  `thief.kpf` using monotone PCHIP luminance curves and luminance-preserving
+  vibrance saturation matching (with UV-padding exclusion and skin-hue
+  protection).
+- Fixed Undead Thief Woman (`ND-unthglw.dds` and `ND-unthglw.mtl`) being skipped,
+  bringing coverage to all 59 remastered character diffuse textures and 49
+  `specular_special` `.mtl` files, with tailored gentle fallbacks for
+  `ND-ghead`, `ND-teeth`, `ND-skeleton`, and `ND-burrick_h`.
+- Added `--mode`, `--thief`, `--match-strength`, `--sat-scale`,
+  `--max-sat-boost`, and `--full-report` options to `grade_characters.py`.
 
 ### v1.0.0
 - Initial release: prebuilt `classic_character_contrast.kpf` grading the 58
