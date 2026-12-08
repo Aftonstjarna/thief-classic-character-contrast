@@ -2,18 +2,43 @@
 
 **Author:** Aftonstjarna
 
-Generates a local `.kpf` patch from your own **Remastered Graphics** pack
-(`mods/thiefee.kpf`) to deepen character shadow contrast, restore rich cloth and
-armor saturation, and tone down the cool environment-map reflection washout so
-remastered characters match the look of the original *Thief* models.
+Deepens character shadow contrast, restores rich cloth and armor saturation,
+and tones down the cool environment-map reflection washout on **Remastered
+Graphics** character models so they match the look of the original *Thief*
+models. Install the prebuilt `classic_character_contrast.kpf` directly, or use
+the included `grade_characters.py` script to rebuild it locally with custom
+settings.
 
-## Prerequisites
+## Installation
+
+1. Download `classic_character_contrast.kpf` from the
+   [latest GitHub release](https://github.com/Aftonstjarna/thief-classic-character-contrast/releases/latest).
+2. Open your *Thief: The Dark Project Remastered* install folder
+   (In Steam: right-click the game → **Manage** → **Browse local files**).
+3. Copy `classic_character_contrast.kpf` into the `mods/` folder.
+4. Launch the game, open **Extras** → **Mods**, enable **Classic Character
+   Contrast**, make sure it is sorted **above Remastered Graphics**, and click
+   **Apply**.
+   - Fully composable with **No Enemy Dark Glow** (`no_enemy_glow.kpf`).
+
+## What It Changes
+
+- Grades the 58 remastered character diffuse textures under `mesh/txt16/*.dds`
+  (preserving alpha channels and generating full DXT5 mipmaps; specular maps
+  `*_s.dds` and props/FX are left unchanged).
+- Replaces `blend DST_COLOR SRC_COLOR` with `blend DST_COLOR ZERO` and `RGB
+  0.65 0.65 0.65` in the `env/env_def` pass of the 48 `specular_special`
+  character `.mtl` files while leaving the rim-light passes untouched.
+
+## Rebuilding & Custom Tuning
+
+### Prerequisites
 
 - **Python 3.10+** with **Pillow** (`pip install pillow`)
 - **ImageMagick** (`magick` on `PATH`, used to decode BC7 `.dds` textures and
   encode DXT5 `.dds` textures with full mipmaps)
 
-## Usage & Installation
+### Building Locally
 
 1. Locate your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
    (In Steam: right-click the game → **Manage** → **Browse local files**).
@@ -26,12 +51,8 @@ remastered characters match the look of the original *Thief* models.
    ```sh
    python3 grade_characters.py --game-dir "$GAME_DIR" --install "$GAME_DIR"
    ```
-3. Launch the game, open **Extras** → **Mods**, enable **Classic Character
-   Contrast**, make sure it is sorted **above Remastered Graphics**, and click
-   **Apply**.
-   - Fully composable with **No Enemy Dark Glow** (`no_enemy_glow.kpf`).
 
-## Tuning Options
+### Tuning Options
 
 All color-grading and material parameters can be customized on the command line:
 
@@ -48,21 +69,16 @@ All color-grading and material parameters can be customized on the command line:
   edits completely).
 - `--include-weapons`: Also grade first-person viewmodels and weapon textures.
 
-## What It Changes
-
-- Grades the 58 remastered character diffuse textures under `mesh/txt16/*.dds`
-  (preserving alpha channels and generating full DXT5 mipmaps; specular maps
-  `*_s.dds` and props/FX are left unchanged).
-- Replaces `blend DST_COLOR SRC_COLOR` with `blend DST_COLOR ZERO` and `RGB
-  0.65 0.65 0.65` in the `env/env_def` pass of the 48 `specular_special`
-  character `.mtl` files while leaving the rim-light passes untouched.
-
 ## Changelog
 
 ### v1.0.0
-- Initial release: local patcher generating `classic_character_contrast.kpf`
-  from `mods/thiefee.kpf` with OG-matched character contrast, saturation, and
-  reduced metallic environment-map washout.
+- Initial release: prebuilt `classic_character_contrast.kpf` grading the 58
+  remastered character diffuse textures (`mesh/txt16/*.dds`) for deeper shadow
+  contrast and richer cloth/armor saturation, and toning down the `env/env_def`
+  metallic reflection pass across 48 character `.mtl` files to match the
+  original *Thief* character look.
+- Includes `grade_characters.py` for rebuilding the `.kpf` locally with custom
+  grading and material parameters.
 
 ## AI Notice
 
