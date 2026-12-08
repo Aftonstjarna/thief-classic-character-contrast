@@ -1,4 +1,4 @@
-# Classic Character Contrast (`classic_character_contrast.kpf`)
+# Classic Character Contrast (`ae_c3.kpf`)
 
 **Author:** Aftonstjarna
 
@@ -7,20 +7,20 @@ and tones down the cool environment-map reflection washout on **Remastered
 Graphics** character models so they match the look of the original *Thief*
 models. Each character is calibrated individually against its own original
 texture in `thief.kpf` rather than using a single global preset. Install the
-prebuilt `classic_character_contrast.kpf` directly, or use the included
+prebuilt `ae_c3.kpf` directly, or use the included
 `grade_characters.py` script to rebuild it locally with custom settings.
 
 ## Installation
 
-1. Download `classic_character_contrast.kpf` from the
+1. Download `ae_c3.kpf` from the
    [latest GitHub release](https://github.com/Aftonstjarna/thief-classic-character-contrast/releases/latest).
 2. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-3. Copy `classic_character_contrast.kpf` into the `mods/` folder.
+3. Copy `ae_c3.kpf` into the `mods/` folder.
 4. Launch the game, open **Extras** → **Mods**, enable **Classic Character
    Contrast**, make sure it is sorted **above Remastered Graphics**, and click
    **Apply**.
-   - Fully composable with **No Enemy Dark Glow** (`no_enemy_glow.kpf`).
+   - Fully composable with **No Enemy Dark Glow** (`ae_neg.kpf`).
 
 ### Alternative: Extract into `res/` (avoids load-order issues)
 
@@ -29,11 +29,11 @@ The game's default `uber_mod_path` (`./res+kpf:/ubermod`) loads
 Missions, and `mods/`), requiring no `cam_mod.ini` edits or `-local` launch
 flag:
 
-1. Open `classic_character_contrast.kpf` as a `.zip` archive (for example with
+1. Open `ae_c3.kpf` as a `.zip` archive (for example with
    7-Zip, WinRAR, or `unzip`) and extract its `mesh/` folder into
    `$GAME_DIR/res/` (producing `$GAME_DIR/res/mesh/txt16/...`; `modinfo.json`
    is not needed in `res/`).
-2. Make sure `classic_character_contrast.kpf` is not also enabled in
+2. Make sure `ae_c3.kpf` is not also enabled in
    **Extras** → **Mods** (remove it from `$GAME_DIR/mods/` if previously copied
    there).
 3. To uninstall or disable later, delete the extracted files under
@@ -65,7 +65,7 @@ flag:
 
 1. Locate your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Generate `dist/classic_character_contrast.kpf` from your local `thief.kpf`
+2. Generate `dist/ae_c3.kpf` from your local `thief.kpf`
    and `mods/thiefee.kpf`:
    ```sh
    python3 grade_characters.py --game-dir "$GAME_DIR"
