@@ -1,0 +1,6 @@
+dist/
+build/
+__pycache__/
+*.kpf
+*.zip
+README.txt
