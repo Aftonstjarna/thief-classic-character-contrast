@@ -112,6 +112,8 @@ All calibration and material parameters can be customized on the command line:
   `ND-ghead`, `ND-teeth`, `ND-skeleton`, and `ND-burrick_h`.
 - Added `--mode`, `--thief`, `--match-strength`, `--sat-scale`,
   `--max-sat-boost`, and `--full-report` options to `grade_characters.py`.
+- Documented alternative `res/` (`uber_mod_path`) loose-file extraction
+  install to avoid Mods menu load-order resets.
 
 ### v1.0.0
 - Initial release: prebuilt `classic_character_contrast.kpf` grading the 58
