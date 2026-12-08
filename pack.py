@@ -6,8 +6,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
-MOD_NAME = 'classic_character_contrast'
-README_NAME = 'classic_character_contrast-README.md'
+MOD_NAME = 'ae_c3'
+README_NAME = 'ae_c3-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "images", "__pycache__"}
 
 

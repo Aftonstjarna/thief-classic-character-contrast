@@ -24,7 +24,7 @@ except ImportError as exc:
         "Missing dependency: Pillow is required (install with: pip install pillow)"
     ) from exc
 
-MOD_NAME = "classic_character_contrast"
+MOD_NAME = "ae_c3"
 
 # Viewmodel / weapon / tool textures in mesh/txt16/ (included with --include-weapons)
 WEAPON_STEMS = {
