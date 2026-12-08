@@ -22,6 +22,23 @@ prebuilt `classic_character_contrast.kpf` directly, or use the included
    **Apply**.
    - Fully composable with **No Enemy Dark Glow** (`no_enemy_glow.kpf`).
 
+### Alternative: Extract into `res/` (avoids load-order issues)
+
+The game's default `uber_mod_path` (`./res+kpf:/ubermod`) loads
+`$GAME_DIR/res/` at highest priority (above **Remastered Graphics**, Fan
+Missions, and `mods/`), requiring no `cam_mod.ini` edits or `-local` launch
+flag:
+
+1. Open `classic_character_contrast.kpf` as a `.zip` archive (for example with
+   7-Zip, WinRAR, or `unzip`) and extract its `mesh/` folder into
+   `$GAME_DIR/res/` (producing `$GAME_DIR/res/mesh/txt16/...`; `modinfo.json`
+   is not needed in `res/`).
+2. Make sure `classic_character_contrast.kpf` is not also enabled in
+   **Extras** → **Mods** (remove it from `$GAME_DIR/mods/` if previously copied
+   there).
+3. To uninstall or disable later, delete the extracted files under
+   `$GAME_DIR/res/mesh/txt16/`.
+
 ## What It Changes
 
 - Grades all **59** remastered character diffuse textures under
