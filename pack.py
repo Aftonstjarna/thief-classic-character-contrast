@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Pack src/ into a .kpf archive, package external folders, and optionally install."""
+"""Pack src/ into a .kpf archive, build root-extract & res release zips, and optionally install."""
 
 import argparse
+import json
 import shutil
 import zipfile
 from pathlib import Path
@@ -29,26 +30,72 @@ def build_kpf(repo_root: Path, output_path: Path) -> Path:
         raise FileNotFoundError(f"Missing src/ directory at {src_dir}")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = output_path.with_name(output_path.name + ".tmp")
     files = sorted(p for p in src_dir.rglob("*") if p.is_file())
-    with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_STORED) as zf:
-        for file_path in files:
-            arcname = file_path.relative_to(src_dir).as_posix()
-            zf.write(file_path, arcname)
+    try:
+        with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_STORED) as zf:
+            for file_path in files:
+                arcname = file_path.relative_to(src_dir).as_posix()
+                zf.write(file_path, arcname)
+        tmp_path.replace(output_path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
     return output_path
 
 
-def build_external_zips(repo_root: Path, output_dir: Path) -> list[Path]:
-    built: list[Path] = []
+def read_mod_version(repo_root: Path) -> str:
+    modinfo_path = repo_root / "src" / "modinfo.json"
+    data = json.loads(modinfo_path.read_text(encoding="utf-8"))
+    version = str(data.get("version", "")).strip()
+    if not version:
+        raise ValueError(f"Missing version in {modinfo_path}")
+    return version
+
+
+def build_release_zip(repo_root: Path, kpf_path: Path, output_dir: Path) -> Path:
+    version = read_mod_version(repo_root)
     output_dir.mkdir(parents=True, exist_ok=True)
-    for ext_dir in find_external_dirs(repo_root):
-        zip_path = output_dir / f"{MOD_NAME}-{ext_dir.name}.zip"
-        files = sorted(p for p in ext_dir.rglob("*") if p.is_file())
-        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-            for file_path in files:
-                arcname = file_path.relative_to(repo_root).as_posix()
+    zip_path = output_dir / f"{MOD_NAME}-{version}.zip"
+    tmp_path = zip_path.with_name(zip_path.name + ".tmp")
+    ext_dirs = find_external_dirs(repo_root)
+    try:
+        with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.write(kpf_path, f"mods/{MOD_NAME}.kpf")
+            for ext_dir in ext_dirs:
+                for file_path in sorted(p for p in ext_dir.rglob("*") if p.is_file()):
+                    arcname = file_path.relative_to(repo_root).as_posix()
+                    zf.write(file_path, arcname)
+        tmp_path.replace(zip_path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+    return zip_path
+
+
+def build_res_zip(repo_root: Path, output_dir: Path) -> Path | None:
+    src_dir = repo_root / "src"
+    asset_files = [
+        p
+        for p in sorted(src_dir.rglob("*"))
+        if p.is_file() and p.relative_to(src_dir).as_posix() != "modinfo.json"
+    ]
+    if not asset_files:
+        return None
+    version = read_mod_version(repo_root)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    zip_path = output_dir / f"{MOD_NAME}-{version}-res.zip"
+    tmp_path = zip_path.with_name(zip_path.name + ".tmp")
+    try:
+        with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for file_path in asset_files:
+                arcname = f"res/{file_path.relative_to(src_dir).as_posix()}"
                 zf.write(file_path, arcname)
-        built.append(zip_path)
-    return built
+        tmp_path.replace(zip_path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+    return zip_path
 
 
 def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path) -> None:
@@ -88,8 +135,12 @@ def main() -> None:
     out = build_kpf(repo_root, args.output.resolve())
     print(f"Built {out}")
 
-    for ext_zip in build_external_zips(repo_root, out.parent):
-        print(f"Built {ext_zip}")
+    release_zip = build_release_zip(repo_root, out, out.parent)
+    print(f"Built {release_zip}")
+
+    res_zip = build_res_zip(repo_root, out.parent)
+    if res_zip is not None:
+        print(f"Built {res_zip}")
 
     if args.install is not None:
         install_to_game(repo_root, out, args.install.resolve())

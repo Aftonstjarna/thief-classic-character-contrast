@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import colorsys
 import concurrent.futures
+import json
 import math
 import os
 import re
@@ -790,6 +791,34 @@ def build_mod_kpf(
     og_count = sum(1 for r in results.values() if r.strategy == "og-match")
     fb_count = sum(1 for r in results.values() if r.strategy == "fallback")
     print(f"Built {output_path} ({size_mb:.2f} MB)")
+
+    version = str(json.loads(modinfo_path.read_text(encoding="utf-8")).get("version", "")).strip()
+    if version:
+        release_zip = output_path.parent / f"{MOD_NAME}-{version}.zip"
+        tmp_release = release_zip.with_name(release_zip.name + ".tmp")
+        try:
+            with zipfile.ZipFile(tmp_release, "w", compression=zipfile.ZIP_DEFLATED) as rzf:
+                rzf.write(output_path, f"mods/{MOD_NAME}.kpf")
+            tmp_release.replace(release_zip)
+        finally:
+            if tmp_release.exists():
+                tmp_release.unlink()
+        print(f"Built {release_zip}")
+
+        res_zip = output_path.parent / f"{MOD_NAME}-{version}-res.zip"
+        tmp_res = res_zip.with_name(res_zip.name + ".tmp")
+        try:
+            with zipfile.ZipFile(tmp_res, "w", compression=zipfile.ZIP_DEFLATED) as res_zf:
+                for name in dds_names:
+                    res_zf.writestr(f"res/{name}", results[name].encoded_bytes)
+                for name, mtl_bytes in mtl_entries:
+                    res_zf.writestr(f"res/{name}", mtl_bytes)
+            tmp_res.replace(res_zip)
+        finally:
+            if tmp_res.exists():
+                tmp_res.unlink()
+        print(f"Built {res_zip}")
+
     print(f"  Graded diffuse textures : {len(dds_names)} ({og_count} OG-matched, {fb_count} fallback)")
     print(f"  Patched MTL materials   : {len(mtl_entries)}")
     print_report(results, dds_names, full_report)

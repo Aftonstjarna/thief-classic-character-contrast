@@ -12,27 +12,26 @@ prebuilt `ae_c3.kpf` directly, or use the included
 
 ## Installation
 
-1. Download `ae_c3.kpf` from the
+1. Download `ae_c3-<version>.zip` from the
    [latest GitHub release](https://github.com/Aftonstjarna/thief-classic-character-contrast/releases/latest).
-2. Open your *Thief: The Dark Project Remastered* install folder
+2. Open your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-3. Copy `ae_c3.kpf` into the `mods/` folder.
+3. Extract `ae_c3-<version>.zip` directly into `$GAME_DIR/` so `mods/ae_c3.kpf`
+   goes into `$GAME_DIR/mods/`.
 4. Launch the game, open **Extras** → **Mods**, enable **Classic Character
    Contrast**, make sure it is sorted **above Remastered Graphics**, and click
    **Apply**.
    - Fully composable with **No Enemy Dark Glow** (`ae_neg.kpf`).
 
-### Alternative: Extract into `res/` (avoids load-order issues)
+### Alternative: Extract `res/` zip (avoids load-order issues)
 
 The game's default `uber_mod_path` (`./res+kpf:/ubermod`) loads
 `$GAME_DIR/res/` at highest priority (above **Remastered Graphics**, Fan
 Missions, and `mods/`), requiring no `cam_mod.ini` edits or `-local` launch
 flag:
 
-1. Open `ae_c3.kpf` as a `.zip` archive (for example with
-   7-Zip, WinRAR, or `unzip`) and extract its `mesh/` folder into
-   `$GAME_DIR/res/` (producing `$GAME_DIR/res/mesh/txt16/...`; `modinfo.json`
-   is not needed in `res/`).
+1. Download `ae_c3-<version>-res.zip` and extract it directly into `$GAME_DIR/`
+   so `res/mesh/txt16/...` merges into `$GAME_DIR/res/`.
 2. Make sure `ae_c3.kpf` is not also enabled in
    **Extras** → **Mods** (remove it from `$GAME_DIR/mods/` if previously copied
    there).
